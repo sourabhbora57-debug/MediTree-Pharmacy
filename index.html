@@ -32,6 +32,30 @@
         .tree { color: var(--tree-green); }
         .tagline { font-size: 12px; color: #666; margin-top: 2px; }
 
+        .top-contact-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .phone-text {
+            font-size: 14px;
+            font-weight: 700;
+            color: #222;
+        }
+        .call-btn {
+            display: inline-block;
+            background: var(--tree-green);
+            color: #fff;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
         .container {
             max-width: 820px;
             margin: 16px auto;
@@ -43,7 +67,7 @@
         }
         .search-box {
             width: 100%;
-            padding: 13px 40px 13px 14px;
+            padding: 13px 38px 13px 14px;
             font-size: 16px;
             border: 2px solid var(--medi-blue);
             border-radius: 8px;
@@ -52,18 +76,29 @@
         }
         .clear-btn {
             position: absolute;
-            right: 12px;
+            right: 10px;
             top: 50%;
             transform: translateY(-50%);
-            background: #ddd;
+            background: #e2e6ea;
             border: none;
             border-radius: 50%;
             width: 24px;
             height: 24px;
             cursor: pointer;
-            font-weight: bold;
+            font-weight: 700;
             display: none;
         }
+        .hint-box {
+            background: #ffffff;
+            border-left: 4px solid var(--medi-blue);
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #444;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+
         .custom-box {
             background: #eef6ff;
             border: 1px dashed var(--medi-blue);
@@ -87,11 +122,6 @@
         .custom-name { flex: 2; min-width: 150px; }
         .custom-qty { flex: 1; min-width: 100px; }
 
-        .result-count {
-            font-size: 13px;
-            color: #666;
-            margin-bottom: 8px;
-        }
         .med-card {
             background: #fff;
             padding: 13px 15px;
@@ -145,17 +175,7 @@
             font-weight: 700;
             cursor: pointer;
         }
-        .load-more-btn {
-            width: 100%;
-            padding: 12px;
-            background: #fff;
-            border: 1px solid var(--medi-blue);
-            color: var(--medi-blue);
-            font-weight: 700;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-top: 8px;
-        }
+
         .bottom-bar {
             position: fixed;
             bottom: 0; left: 0; right: 0;
@@ -208,13 +228,21 @@
 <header>
     <div class="brand-logo"><span class="medi">Medi</span><span class="tree">Tree</span> <span style="color:#333;">Pharmacy</span></div>
     <div class="tagline">MediTree Clinic and Diagnostic centre LLP • Golaghat</div>
+    <div class="top-contact-bar">
+        <span class="phone-text">📞 6000219209</span>
+        <a href="tel:6000219209" class="call-btn">Call Now</a>
+    </div>
 </header>
 
-<!-- PAGE 1: SEARCH & MEDICINE SELECTION -->
+<!-- PAGE 1: SEARCH & CUSTOM ADD -->
 <div id="page-search" class="container">
     <div class="search-wrap">
-        <input type="text" id="searchInput" class="search-box" placeholder="Search medicine (e.g., Dolo, Pan D, Azithral, Telma)..." oninput="onSearchInput()">
+        <input type="text" id="searchInput" class="search-box" placeholder="ঔষধৰ নাম লিখি Search কৰক (যেনে: Dolo, Pan, Azithral)..." oninput="onSearchInput()">
         <button id="clearBtn" class="clear-btn" onclick="clearSearch()">×</button>
+    </div>
+
+    <div id="initialHint" class="hint-box">
+        ওপৰৰ Search বক্সত ঔষধৰ নাম লিখক—থাকিলে MRP আৰু Available দেখুৱাব। তালিকাত নাথাকিলে তলৰ বক্সত নিজেই নাম আৰু Quantity লিখি যোগ কৰিব পাৰে।
     </div>
 
     <!-- CUSTOM MEDICINE REQUEST -->
@@ -228,9 +256,8 @@
         <div id="customList" style="margin-top:8px; font-size:13px;"></div>
     </div>
 
-    <div id="resultCount" class="result-count"></div>
+    <!-- Search Results appear ONLY when searching -->
     <div id="medicineList"></div>
-    <button id="loadMoreBtn" class="load-more-btn hidden" onclick="loadMore()">Load More Medicines ↓</button>
 </div>
 
 <!-- BOTTOM CART BAR -->
@@ -242,7 +269,7 @@
 <!-- PAGE 2: CUSTOMER DETAILS -->
 <div id="page-checkout" class="container hidden">
     <div class="card-box">
-        <button onclick="backToSearch()" style="background:none;border:none;color:var(--medi-blue);font-weight:700;cursor:pointer;margin-bottom:10px;">← Back to Medicines</button>
+        <button onclick="backToSearch()" style="background:none;border:none;color:var(--medi-blue);font-weight:700;cursor:pointer;margin-bottom:10px;">← Back to Search</button>
         <h3>Customer Details</h3>
         <div class="form-group">
             <label>Customer Name *</label>
@@ -267,7 +294,7 @@
         <div id="receipt-area">
             <div style="text-align:center;border-bottom:2px solid #eee;padding-bottom:10px;">
                 <div class="brand-logo" style="font-size:22px;"><span class="medi">Medi</span><span class="tree">Tree</span> Pharmacy</div>
-                <small>Order Receipt • ID: <span id="recId"></span></small><br>
+                <small>Phone: 6000219209 • ID: <span id="recId"></span></small><br>
                 <small id="recDate"></small>
             </div>
             <p style="font-size:14px;line-height:1.6;">
@@ -292,7 +319,7 @@
     const GREEN_API_TOKEN = "Ba66c849c53047ce98200faea718e7e9ff228978d1df4ad9aa";
     const PHARMACY_WHATSAPP = "916000219209@c.us";
 
-    // Full A-Z Stock List (No Expiry Dates)
+    // Complete Stock List [Name, MRP, Stock] - Expiry Date Excluded
     const rawMedicines = [
         ["A TO Z DROP",133.45,1],["A TO Z NS TAB {ANTIOXIDENT} (15 TAB)",231,6.67],["AB FLO N TAB",378,11],["ABFLO E TAB",370,3],["ABHAYRAB-INJ",404.57,1],
         ["ABROCLAV 625MG TAB",208.54,5.4],["ABROCLAV-LB",255,1.4],["ABSOLUT-3G CAP",205,2],["ABZORB POWDER 100GM",175,1],["ACCU CHEK ACTIVE GLUCOMETER",999,1],
@@ -580,129 +607,108 @@
         ["ZZZQUIL 10S",199,1]
     ];
 
-    // Pre-normalize search text once for instant zero-lag search
-    const medicines = rawMedicines.map((item, index) => ({
-        id: index + 1,
-        name: item[0],
-        mrp: item[1],
-        stock: item[2],
-        searchKey: item[0].toLowerCase().replace(/[-_.*{}()]/g, ' ')
+    const medicines = rawMedicines.map((row, idx) => ({
+        id: idx + 1,
+        name: row[0],
+        mrp: Number(row[1]),
+        stock: Number(row[2]),
+        cleanName: row[0].toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
     }));
 
-    let filteredList = medicines;
-    let visibleLimit = 30;
-    let searchTimer = null;
     let cart = [];
 
     function onSearchInput() {
-        const val = document.getElementById('searchInput').value;
-        document.getElementById('clearBtn').style.display = val ? 'block' : 'none';
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => {
-            visibleLimit = 30;
-            runSearch();
-        }, 120);
+        const input = document.getElementById('searchInput');
+        const q = input.value.trim();
+        document.getElementById('clearBtn').style.display = q.length > 0 ? 'block' : 'none';
+
+        if (!q) {
+            document.getElementById('initialHint').classList.remove('hidden');
+            document.getElementById('medicineList').innerHTML = '';
+            return;
+        }
+
+        document.getElementById('initialHint').classList.add('hidden');
+        const words = q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean);
+
+        const matches = medicines.filter(med =>
+            words.every(w => med.cleanName.includes(w))
+        ).slice(0, 50);
+
+        renderSearchResults(matches);
     }
 
     function clearSearch() {
         document.getElementById('searchInput').value = '';
         document.getElementById('clearBtn').style.display = 'none';
-        visibleLimit = 30;
-        runSearch();
+        document.getElementById('initialHint').classList.remove('hidden');
+        document.getElementById('medicineList').innerHTML = '';
     }
 
-    function runSearch() {
-        const rawQuery = document.getElementById('searchInput').value.toLowerCase().trim();
-        if (!rawQuery) {
-            filteredList = medicines;
-        } else {
-            const tokens = rawQuery.replace(/[-_.*{}()]/g, ' ').split(/\s+/).filter(Boolean);
-            filteredList = medicines.filter(m =>
-                tokens.every(t => m.searchKey.includes(t) || m.name.toLowerCase().includes(t))
-            );
-        }
-        renderVisible();
-    }
-
-    function loadMore() {
-        visibleLimit += 40;
-        renderVisible();
-    }
-
-    function renderVisible() {
+    function renderSearchResults(list) {
         const box = document.getElementById('medicineList');
-        const countEl = document.getElementById('resultCount');
-        const moreBtn = document.getElementById('loadMoreBtn');
-
-        countEl.innerText = `Showing ${Math.min(visibleLimit, filteredList.length)} of ${filteredList.length} products`;
-
-        if (!filteredList.length) {
+        if (!list.length) {
             box.innerHTML = `<div class="med-card"><div>কোনো ঔষধ পোৱা নগ’ল। ওপৰৰ বক্সত নিজেই নাম আৰু Quantity লিখি যোগ কৰিব পাৰে।</div></div>`;
-            moreBtn.classList.add('hidden');
             return;
         }
 
-        const slice = filteredList.slice(0, visibleLimit);
-        let html = '';
+        let out = '';
+        for (let i = 0; i < list.length; i++) {
+            const med = list[i];
+            const avail = med.stock > 0;
+            const inCart = cart.find(c => c.id === med.id && !c.isCustom);
 
-        for (let i = 0; i < slice.length; i++) {
-            const med = slice[i];
-            const available = med.stock > 0;
-            const item = cart.find(c => c.id === med.id && !c.isCustom);
-            let rightControl = '';
-
-            if (!available) {
-                rightControl = `<button class="btn-add" disabled>Out of Stock</button>`;
-            } else if (item) {
-                rightControl = `
+            let btnHtml = '';
+            if (!avail) {
+                btnHtml = `<button class="btn-add" disabled>Out of Stock</button>`;
+            } else if (inCart) {
+                btnHtml = `
                     <div class="qty-box">
                         <button class="qty-btn" onclick="changeQty(${med.id}, -1)">-</button>
-                        <strong>${item.qty}</strong>
+                        <strong>${inCart.qty}</strong>
                         <button class="qty-btn" onclick="changeQty(${med.id}, 1)">+</button>
                     </div>
                 `;
             } else {
-                rightControl = `<button class="btn-add" onclick="addMedicine(${med.id})">+ Add</button>`;
+                btnHtml = `<button class="btn-add" onclick="addMedicine(${med.id})">+ Add</button>`;
             }
 
-            html += `
+            out += `
                 <div class="med-card">
                     <div>
                         <h4 class="med-title">${med.name}</h4>
                         <div class="med-meta">
                             MRP: <strong>₹${med.mrp.toFixed(2)}</strong>
-                            ${available ? '<span class="badge-avail">Available</span>' : '<span class="badge-out">Out of Stock</span>'}
+                            ${avail ? '<span class="badge-avail">Available</span>' : '<span class="badge-out">Out of Stock</span>'}
                         </div>
                     </div>
-                    ${rightControl}
+                    ${btnHtml}
                 </div>
             `;
         }
-
-        box.innerHTML = html;
-
-        if (filteredList.length > visibleLimit) {
-            moreBtn.classList.remove('hidden');
-        } else {
-            moreBtn.classList.add('hidden');
-        }
+        box.innerHTML = out;
     }
 
     function addMedicine(id) {
         const med = medicines.find(m => m.id === id);
         if (!med || med.stock <= 0) return;
-        cart.push({ id: med.id, name: med.name, mrp: med.mrp, qty: 1, isCustom: false });
+        const existing = cart.find(c => c.id === id && !c.isCustom);
+        if (existing) {
+            existing.qty += 1;
+        } else {
+            cart.push({ id: med.id, name: med.name, mrp: med.mrp, qty: 1, isCustom: false });
+        }
         updateBar();
-        renderVisible();
+        onSearchInput();
     }
 
-    function changeQty(id, delta) {
+    function changeQty(id, diff) {
         const idx = cart.findIndex(c => c.id === id && !c.isCustom);
         if (idx === -1) return;
-        cart[idx].qty += delta;
+        cart[idx].qty += diff;
         if (cart[idx].qty <= 0) cart.splice(idx, 1);
         updateBar();
-        renderVisible();
+        onSearchInput();
     }
 
     function addCustomItem() {
@@ -847,8 +853,6 @@
             a.click();
         });
     }
-
-    renderVisible();
 </script>
 </body>
 </html>
