@@ -7,43 +7,63 @@ app.use(cors());
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
+
+// Render Environment Variables-ৰ পৰা ল'ব
 const ID_INSTANCE = process.env.ID_INSTANCE;
 const API_TOKEN_INSTANCE = process.env.API_TOKEN_INSTANCE;
-const TARGET_PHONE = process.env.TARGET_PHONE; // উদাহৰণ: 9198XXXXXXXX
+const PHARMACY_WHATSAPP = process.env.PHARMACY_WHATSAPP || "916000219209@c.us";
 
 app.get("/", (req, res) => {
-  res.send("MediTree Booking Server is running!");
+  res.status(200).send("MediTree Pharmacy Server is Live!");
 });
 
-app.post("/send-booking", async (req, res) => {
+app.post("/send-order", async (req, res) => {
   try {
-    const { customerName, customerPhone, details, message } = req.body;
-
-    if (!ID_INSTANCE || !API_TOKEN_INSTANCE || !TARGET_PHONE) {
+    if (!ID_INSTANCE || !API_TOKEN_INSTANCE) {
       return res.status(500).json({
         success: false,
-        error: "Environment variables missing (ID_INSTANCE, API_TOKEN_INSTANCE, TARGET_PHONE)"
+        error: "Missing ID_INSTANCE or API_TOKEN_INSTANCE in Render Environment Variables"
       });
     }
 
-    const textToSend =
+    const { orderId, customerName, customerPhone, doctorName, itemsText, total, message } = req.body;
+
+    const finalMessage =
       message ||
-      `নতুন বুকিং আহিছে:\nনাম: ${customerName || "N/A"}\nফোন: ${customerPhone || "N/A"}\nবিৱৰণ: ${details || "N/A"}`;
+      `*নতুন অৰ্ডাৰ - MediTree Pharmacy*\n` +
+        `🆔 Order ID: ${orderId || "N/A"}\n` +
+        `👤 Customer: ${customerName || "N/A"}\n` +
+        `📞 Phone: ${customerPhone || "N/A"}\n` +
+        `🩺 Doctor: ${doctorName || "Self"}\n\n` +
+        `*Items:*\n${itemsText || "N/A"}\n\n` +
+        `💰 *Listed Total: ₹${total || "0.00"}*`;
 
-    const url = `https://api.green-api.com/waInstance${ID_INSTANCE}/sendMessage/${API_TOKEN_INSTANCE}`;
+    // Instance ID-ৰ প্ৰথম ৪টা সংখ্যাৰ পৰা (যেনে 7107) API host নিৰ্ণয় কৰা হৈছে
+    const prefix = String(ID_INSTANCE).slice(0, 4);
+    const apiUrl = `https://${prefix}.api.green-api.com/waInstance${ID_INSTANCE}/sendMessage/${API_TOKEN_INSTANCE}`;
 
-    const response = await axios.post(url, {
-      chatId: `${TARGET_PHONE}@c.us`,
-      message: textToSend
+    const chatId = PHARMACY_WHATSAPP.includes("@c.us")
+      ? PHARMACY_WHATSAPP
+      : `${PHARMACY_WHATSAPP}@c.us`;
+
+    const response = await axios.post(apiUrl, {
+      chatId,
+      message: finalMessage
     });
 
-    res.json({ success: true, data: response.data });
+    return res.status(200).json({
+      success: true,
+      data: response.data
+    });
   } catch (err) {
-    console.error("Green API Error:", err.message);
-    res.status(500).json({ success: false, error: err.message });
+    console.error("Send Order Error:", err.response?.data || err.message);
+    return res.status(500).json({
+      success: false,
+      error: err.response?.data || err.message
+    });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`MediTree Pharmacy server running on port ${PORT}`);
 });
