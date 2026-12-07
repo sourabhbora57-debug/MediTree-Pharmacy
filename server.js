@@ -191,6 +191,53 @@ const HTML_PAGE = `<!DOCTYPE html>
             cursor: pointer;
         }
 
+        .checkout-items-box {
+            background: #f8fbff;
+            border: 1px solid #d0e2ff;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+        }
+        .checkout-items-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--medi-blue);
+            font-size: 15px;
+        }
+        .checkout-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e3edf8;
+            font-size: 14px;
+        }
+        .checkout-item-row:last-child { border-bottom: none; }
+        .btn-remove-custom {
+            background: #fce8e6;
+            color: #d93025;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .checkout-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #d0e2ff;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
         .bottom-bar {
             position: fixed;
             bottom: 0; left: 0; right: 0;
@@ -280,7 +327,20 @@ const HTML_PAGE = `<!DOCTYPE html>
 <div id="page-checkout" class="container hidden">
     <div class="card-box">
         <button onclick="backToSearch()" style="background:none;border:none;color:var(--medi-blue);font-weight:700;cursor:pointer;margin-bottom:10px;">← Back to Search</button>
-        <h3>Customer Details</h3>
+
+        <div class="checkout-items-box">
+            <div class="checkout-items-header">
+                <span>Selected Medicines (<span id="chkItemCount">0</span>)</span>
+                <button onclick="backToSearch()" style="background:none;border:none;color:var(--medi-blue);font-weight:700;cursor:pointer;font-size:13px;">+ Add More</button>
+            </div>
+            <div id="checkoutItemsList"></div>
+            <div class="checkout-total-row">
+                <span>Listed Total:</span>
+                <span>₹<span id="chkTotal">0.00</span></span>
+            </div>
+        </div>
+
+        <h3>Patient / Customer Details</h3>
         <div class="form-group">
             <label>Customer Name *</label>
             <input type="text" id="custName" placeholder="Enter customer name" required>
@@ -741,6 +801,13 @@ const HTML_PAGE = `<!DOCTYPE html>
         if (cart[idx].qty <= 0) cart.splice(idx, 1);
         updateBar();
         onSearchInput();
+        if (!document.getElementById('page-checkout').classList.contains('hidden')) {
+            if (!cart.length) {
+                backToSearch();
+            } else {
+                renderCheckoutItems();
+            }
+        }
     }
 
     function addCustomItem() {
@@ -763,6 +830,13 @@ const HTML_PAGE = `<!DOCTYPE html>
         cart = cart.filter(c => c.id !== id);
         renderCustom();
         updateBar();
+        if (!document.getElementById('page-checkout').classList.contains('hidden')) {
+            if (!cart.length) {
+                backToSearch();
+            } else {
+                renderCheckoutItems();
+            }
+        }
     }
 
     function renderCustom() {
@@ -786,7 +860,46 @@ const HTML_PAGE = `<!DOCTYPE html>
         document.getElementById('cartTotal').innerText = total.toFixed(2);
     }
 
+    function renderCheckoutItems() {
+        const listEl = document.getElementById('checkoutItemsList');
+        const count = cart.reduce((s, i) => s + (i.isCustom ? 1 : i.qty), 0);
+        const total = cart.reduce((s, i) => s + (i.isCustom ? 0 : i.mrp * i.qty), 0);
+
+        document.getElementById('chkItemCount').innerText = count;
+        document.getElementById('chkTotal').innerText = total.toFixed(2);
+
+        listEl.innerHTML = cart.map(item => {
+            if (item.isCustom) {
+                return \`
+                    <div class="checkout-item-row">
+                        <div>
+                            <strong>\${item.name}</strong> <i>(Custom)</i><br>
+                            <small style="color:#555;">Qty: \${item.qty} • Price: <i>On Confirm</i></small>
+                        </div>
+                        <button class="btn-remove-custom" onclick="removeCustom('\${item.id}')">Remove</button>
+                    </div>
+                \`;
+            }
+            const lineTotal = (item.mrp * item.qty).toFixed(2);
+            return \`
+                <div class="checkout-item-row">
+                    <div>
+                        <strong>\${item.name}</strong><br>
+                        <small style="color:#555;">₹\${item.mrp.toFixed(2)} × \${item.qty} = <strong>₹\${lineTotal}</strong></small>
+                    </div>
+                    <div class="qty-box">
+                        <button class="qty-btn" onclick="changeQty(\${item.id}, -1)">-</button>
+                        <strong>\${item.qty}</strong>
+                        <button class="qty-btn" onclick="changeQty(\${item.id}, 1)">+</button>
+                    </div>
+                </div>
+            \`;
+        }).join('');
+    }
+
     function openCheckout() {
+        if (!cart.length) return;
+        renderCheckoutItems();
         document.getElementById('page-search').classList.add('hidden');
         document.getElementById('bottomBar').classList.add('hidden');
         document.getElementById('page-checkout').classList.remove('hidden');
@@ -795,10 +908,20 @@ const HTML_PAGE = `<!DOCTYPE html>
     function backToSearch() {
         document.getElementById('page-checkout').classList.add('hidden');
         document.getElementById('page-search').classList.remove('hidden');
+        renderCustom();
         updateBar();
+        if (document.getElementById('searchInput').value.trim()) {
+            onSearchInput();
+        }
     }
 
     async function submitOrder() {
+        if (!cart.length) {
+            alert("অনুগ্ৰহ কৰি অন্ততঃ এটা ঔষধ বাছনি কৰক।");
+            backToSearch();
+            return;
+        }
+
         const name = document.getElementById('custName').value.trim();
         const phone = document.getElementById('custPhone').value.trim();
         let doctor = document.getElementById('docName').value.trim();
