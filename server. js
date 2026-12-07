@@ -1,63 +1,49 @@
 const express = require("express");
+const axios = require("axios");
 const cors = require("cors");
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Green API Settings (Environment Variable ব্যৱহাৰ কৰাটো বেছি সুৰক্ষিত)
-const GREEN_API_URL = process.env.GREEN_API_URL || "https://7107.api.greenapi.com";
-const GREEN_API_INSTANCE = process.env.GREEN_API_INSTANCE || "710722713374";
-const GREEN_API_TOKEN = process.env.GREEN_API_TOKEN || "Ba66c849c53047ce98200faea718e7e9ff228978d1df4ad9aa";
-const DEFAULT_CHAT_ID = process.env.PHARMACY_WHATSAPP || "916000219209@c.us";
+const PORT = process.env.PORT || 3000;
+const ID_INSTANCE = process.env.ID_INSTANCE;
+const API_TOKEN_INSTANCE = process.env.API_TOKEN_INSTANCE;
+const TARGET_PHONE = process.env.TARGET_PHONE; // উদাহৰণ: 9198XXXXXXXX
 
 app.get("/", (req, res) => {
-  res.send("MediTree Booking Green API Server is Running!");
+  res.send("MediTree Booking Server is running!");
 });
 
-app.post("/api/book", async (req, res) => {
+app.post("/send-booking", async (req, res) => {
   try {
-    const { customerName, phone, serviceOrItem, date, time, doctor, notes, total } = req.body;
+    const { customerName, customerPhone, details, message } = req.body;
 
-    if (!customerName || !phone) {
-      return res.status(400).json({ success: false, error: "Name and phone are required" });
+    if (!ID_INSTANCE || !API_TOKEN_INSTANCE || !TARGET_PHONE) {
+      return res.status(500).json({
+        success: false,
+        error: "Environment variables missing (ID_INSTANCE, API_TOKEN_INSTANCE, TARGET_PHONE)"
+      });
     }
 
-    const bookingId = "BK" + Math.floor(100000 + Math.random() * 900000);
-    const docText = doctor && doctor.trim() ? doctor.trim() : "Self";
+    const textToSend =
+      message ||
+      `নতুন বুকিং আহিছে:\nনাম: ${customerName || "N/A"}\nফোন: ${customerPhone || "N/A"}\nবিৱৰণ: ${details || "N/A"}`;
 
-    const message =
-      `*নতুন বুকিং / অৰ্ডাৰ - MediTree*\n` +
-      `🆔 ID: ${bookingId}\n` +
-      `👤 নাম: ${customerName}\n` +
-      `📞 ফোন: ${phone}\n` +
-      `🩺 ডাক্তৰ: ${docText}\n` +
-      (serviceOrItem ? `📋 বিৱৰণ: ${serviceOrItem}\n` : "") +
-      (date || time ? `📅 সময়: ${date || ""} ${time || ""}\n` : "") +
-      (total ? `💰 মুঠ: ₹${total}\n` : "") +
-      (notes ? `📝 টোকা: ${notes}` : "");
+    const url = `https://api.green-api.com/waInstance${ID_INSTANCE}/sendMessage/${API_TOKEN_INSTANCE}`;
 
-    const url = `${GREEN_API_URL}/waInstance${GREEN_API_INSTANCE}/sendMessage/${GREEN_API_TOKEN}`;
-    const waRes = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chatId: DEFAULT_CHAT_ID,
-        message: message
-      })
+    const response = await axios.post(url, {
+      chatId: `${TARGET_PHONE}@c.us`,
+      message: textToSend
     });
 
-    const waData = await waRes.json();
-    if (!waRes.ok) {
-      return res.status(500).json({ success: false, error: "Green API failed", details: waData });
-    }
-
-    return res.json({ success: true, bookingId, whatsapp: waData });
+    res.json({ success: true, data: response.data });
   } catch (err) {
-    console.error(err);
-    return res.status(500).json({ success: false, error: err.message });
+    console.error("Green API Error:", err.message);
+    res.status(500).json({ success: false, error: err.message });
   }
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
