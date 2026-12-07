@@ -1,9 +1,9 @@
 {
-  "name": "meditree-pharmacy-api",
+  "name": "meditree-pharmacy-server",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node server.js"
   },
   "dependencies": {
     "express": "^4.19.2",
