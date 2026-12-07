@@ -319,6 +319,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             <small style="color:#666;display:block;margin-top:6px;">আপুনি এই Receipt-খন Screenshot ল’ব পাৰে বা তলৰ বুটামৰ পৰা Download কৰিব পাৰে।</small>
         </div>
         <button class="btn-add" style="width:100%;margin-top:14px;padding:12px;" onclick="downloadReceipt()">Download Receipt</button>
+        <button class="btn-order" style="width:100%;margin-top:10px;padding:12px;" onclick="goToHome()">← Back to Home</button>
     </div>
 </div>
 
@@ -620,6 +621,29 @@ const HTML_PAGE = `<!DOCTYPE html>
 
     let cart = [];
 
+    function getMatchScore(med, qLower, words) {
+        let score = 0;
+        if (med.cleanName.startsWith(qLower)) {
+            score += 1000;
+        }
+        const firstWord = med.cleanName.split(' ')[0] || '';
+        if (words.length > 0 && firstWord.startsWith(words[0])) {
+            score += 500;
+        }
+        if (words.length > 0 && firstWord === words[0]) {
+            score += 300;
+        }
+        const idx = med.cleanName.indexOf(qLower);
+        if (idx !== -1) {
+            score += Math.max(0, 200 - idx);
+        }
+        words.forEach(w => {
+            if (firstWord.startsWith(w)) score += 120;
+            else if (med.cleanName.includes(w)) score += 40;
+        });
+        return score;
+    }
+
     function onSearchInput() {
         const input = document.getElementById('searchInput');
         const q = input.value.trim();
@@ -632,11 +656,16 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         document.getElementById('initialHint').classList.add('hidden');
-        const words = q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean);
+        const qLower = q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const words = qLower.split(' ').filter(Boolean);
 
-        const matches = medicines.filter(med =>
-            words.every(w => med.cleanName.includes(w))
-        ).slice(0, 50);
+        const matches = medicines
+            .filter(med => words.every(w => med.cleanName.includes(w)))
+            .sort((a, b) => {
+                const diff = getMatchScore(b, qLower, words) - getMatchScore(a, qLower, words);
+                return diff !== 0 ? diff : a.name.localeCompare(b.name);
+            })
+            .slice(0, 50);
 
         renderSearchResults(matches);
     }
@@ -849,6 +878,21 @@ const HTML_PAGE = `<!DOCTYPE html>
 
         document.getElementById('page-checkout').classList.add('hidden');
         document.getElementById('page-receipt').classList.remove('hidden');
+    }
+
+    function goToHome() {
+        cart = [];
+        document.getElementById('custName').value = '';
+        document.getElementById('custPhone').value = '';
+        document.getElementById('docName').value = '';
+        document.getElementById('confirmBtn').disabled = false;
+        document.getElementById('confirmBtn').innerText = "Confirm Order";
+        clearSearch();
+        renderCustom();
+        updateBar();
+        document.getElementById('page-receipt').classList.add('hidden');
+        document.getElementById('page-checkout').classList.add('hidden');
+        document.getElementById('page-search').classList.remove('hidden');
     }
 
     function downloadReceipt() {
