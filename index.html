@@ -314,10 +314,8 @@
 </div>
 
 <script>
-    const GREEN_API_URL = "https://7107.api.greenapi.com";
-    const GREEN_API_INSTANCE = "710722713374";
-    const GREEN_API_TOKEN = "Ba66c849c53047ce98200faea718e7e9ff228978d1df4ad9aa";
-    const PHARMACY_WHATSAPP = "916000219209@c.us";
+    // আপোনাৰ Render Web Service-ৰ /send-order endpoint
+    const BACKEND_URL = "https://meditree-pharmacy-api.onrender.com/send-order";
 
     // Complete Stock List [Name, MRP, Stock] - Expiry Date Excluded
     const rawMedicines = [
@@ -766,20 +764,17 @@
         updateBar();
     }
 
-    async function sendOrderToGreenAPI(message) {
-        const endpoint = `${GREEN_API_URL}/waInstance${GREEN_API_INSTANCE}/sendMessage/${GREEN_API_TOKEN}`;
-        const response = await fetch(endpoint, {
+    async function sendOrderToBackend(payload) {
+        const response = await fetch(BACKEND_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                chatId: PHARMACY_WHATSAPP,
-                message: message
-            })
+            body: JSON.stringify(payload)
         });
-        if (!response.ok) {
-            throw new Error(`Green API HTTP ${response.status}`);
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || `Server HTTP ${response.status}`);
         }
-        return await response.json();
+        return data;
     }
 
     async function submitOrder() {
@@ -816,10 +811,21 @@
         btn.innerText = "Sending Order...";
 
         try {
-            await sendOrderToGreenAPI(whatsappMessage);
+            await sendOrderToBackend({
+                orderId,
+                customerName: name,
+                customerPhone: phone,
+                doctorName: doctor,
+                itemsText: lines,
+                total: total.toFixed(2),
+                message: whatsappMessage
+            });
         } catch (err) {
-            console.error("Green API Error:", err);
-            alert("WhatsApp মেছেজ পঠোৱাত সমস্যা হৈছে। টোকেন বা সংযোগ পৰীক্ষা কৰক।");
+            console.error("Order Send Error:", err);
+            alert("WhatsApp মেছেজ পঠোৱাত সমস্যা হৈছে। চাৰ্ভাৰ চলি আছে নে নাই পৰীক্ষা কৰি আকৌ চেষ্টা কৰক।");
+            btn.disabled = false;
+            btn.innerText = "Confirm Order";
+            return;
         }
 
         document.getElementById('recId').innerText = orderId;
