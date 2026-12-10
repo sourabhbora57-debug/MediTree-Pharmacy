@@ -458,6 +458,11 @@ const HTML_PAGE = `<!DOCTYPE html>
                 <div class="doctor-dept-en">Orthopedic</div>
                 <div class="doctor-dept-as">অৰ্থ’পেডিক (হাড়, গাঁঠি আৰু মাংসপেশী চিকিৎসা বিভাগ)</div>
             </div>
+            <div class="doctor-item">
+                <div class="doctor-name">6. Dr. Jeniffer Jafrin Hussain</div>
+                <div class="doctor-dept-en">Dentist</div>
+                <div class="doctor-dept-as">দাঁত আৰু মুখৰ ৰোগ চিকিৎসা বিভাগ (দন্ত চিকিৎসক)</div>
+            </div>
         </div>
     </div>
 
@@ -524,6 +529,7 @@ const HTML_PAGE = `<!DOCTYPE html>
                 <option value="Dr. Arindom Boruah (Pediatric / পিডিয়াট্ৰিক)"></option>
                 <option value="Dr. Sukayana Borthakur (Pulmonary Medicine / পালম'নাৰী মেডিচিন)"></option>
                 <option value="Dr. Rajiv Pegu (Orthopedic / অৰ্থ'পেডিক)"></option>
+                <option value="Dr. Jeniffer Jafrin Hussain (Dentist / দাঁত আৰু মুখৰ ৰোগ চিকিৎসা বিভাগ)"></option>
             </datalist>
         </div>
         <button id="confirmBtn" class="btn-order" style="width:100%;" onclick="submitOrder()">Confirm Order</button>
