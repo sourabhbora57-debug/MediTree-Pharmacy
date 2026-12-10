@@ -25,6 +25,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             --medi-blue: #0056b3;
             --tree-green: #28a745;
             --bg-light: #f4f7f9;
+            --alert-red: #d93025;
         }
         * { box-sizing: border-box; }
         body {
@@ -47,6 +48,20 @@ const HTML_PAGE = `<!DOCTYPE html>
         .tree { color: var(--tree-green); }
         .tagline { font-size: 12px; color: #666; margin-top: 2px; }
 
+        .delivery-banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e6f4ea;
+            color: #137333;
+            border: 1px solid #b7e1cd;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
         .top-contact-bar {
             display: flex;
             justify-content: center;
@@ -61,7 +76,9 @@ const HTML_PAGE = `<!DOCTYPE html>
             color: #222;
         }
         .call-btn {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             background: var(--tree-green);
             color: #fff;
             text-decoration: none;
@@ -70,6 +87,83 @@ const HTML_PAGE = `<!DOCTYPE html>
             font-size: 13px;
             font-weight: 700;
         }
+        .call-btn.emergency {
+            background: var(--alert-red);
+        }
+        .call-btn.support {
+            background: var(--medi-blue);
+        }
+        .call-btn.lab {
+            background: #0f766e;
+        }
+
+        .helpline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .helpline-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 11px 13px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            border-left: 4px solid var(--medi-blue);
+        }
+        .helpline-card.emergency-card { border-left-color: var(--alert-red); }
+        .helpline-card.lab-card { border-left-color: #0f766e; }
+        .helpline-title { font-size: 12px; color: #555; font-weight: 600; }
+        .helpline-num { font-size: 15px; font-weight: 800; color: #111; margin-top: 2px; }
+        .mini-call-btn {
+            background: var(--tree-green);
+            color: #fff;
+            text-decoration: none;
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .mini-call-btn.red { background: var(--alert-red); }
+        .mini-call-btn.blue { background: var(--medi-blue); }
+        .mini-call-btn.teal { background: #0f766e; }
+
+        .doctors-box {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.06);
+            border-top: 3px solid var(--medi-blue);
+        }
+        .doctors-header {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--medi-blue);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .doctor-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 8px;
+        }
+        .doctor-item {
+            background: #f8fbff;
+            border: 1px solid #dce9fa;
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 13.5px;
+        }
+        .doctor-name { font-weight: 700; color: #1b2430; }
+        .doctor-dept-en { color: var(--medi-blue); font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+        .doctor-dept-as { color: #2e5b2e; font-size: 12.5px; font-weight: 600; margin-top: 1px; }
 
         .container {
             max-width: 820px;
@@ -80,9 +174,17 @@ const HTML_PAGE = `<!DOCTYPE html>
             position: relative;
             margin-bottom: 14px;
         }
+        .search-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            pointer-events: none;
+        }
         .search-box {
             width: 100%;
-            padding: 13px 38px 13px 14px;
+            padding: 13px 40px 13px 42px;
             font-size: 16px;
             border: 2px solid var(--medi-blue);
             border-radius: 8px;
@@ -267,12 +369,13 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
         .form-group { margin-bottom: 14px; }
         .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
-        .form-group input {
+        .form-group input, .form-group select {
             width: 100%;
             padding: 10px;
             border: 1px solid #ccc;
             border-radius: 6px;
             font-size: 15px;
+            background: #fff;
         }
         #receipt-area {
             border: 2px dashed #bbb;
@@ -290,20 +393,82 @@ const HTML_PAGE = `<!DOCTYPE html>
 <header>
     <div class="brand-logo"><span class="medi">Medi</span><span class="tree">Tree</span> <span style="color:#333;">Pharmacy</span></div>
     <div class="tagline">MediTree Clinic and Diagnostic centre LLP • Golaghat</div>
+    <div>
+        <span class="delivery-banner">🚚 Medicine Home Delivery Available</span>
+    </div>
     <div class="top-contact-bar">
-        <span class="phone-text">📞 6000219209</span>
-        <a href="tel:6000219209" class="call-btn">Call Now</a>
+        <span class="phone-text">📞 Pharmacy: 6000219209</span>
+        <a href="tel:6000219209" class="call-btn">📞 Call Pharmacy</a>
+        <a href="tel:108" class="call-btn emergency">🚑 108 Emergency</a>
+        <a href="tel:6000476108" class="call-btn support">🎧 Support</a>
+        <a href="tel:9101464141" class="call-btn lab">🧪 Lab Desk</a>
     </div>
 </header>
 
 <div id="page-search" class="container">
+    <div class="helpline-grid">
+        <div class="helpline-card emergency-card">
+            <div>
+                <div class="helpline-title">🚑 Emergency Helpline</div>
+                <div class="helpline-num">108</div>
+            </div>
+            <a href="tel:108" class="mini-call-btn red">📞 Call Now</a>
+        </div>
+        <div class="helpline-card">
+            <div>
+                <div class="helpline-title">🎧 Customer Support</div>
+                <div class="helpline-num">6000476108</div>
+            </div>
+            <a href="tel:6000476108" class="mini-call-btn blue">📞 Call Now</a>
+        </div>
+        <div class="helpline-card lab-card">
+            <div>
+                <div class="helpline-title">🧪 Laboratory Diagnostics Helpline</div>
+                <div class="helpline-num">9101464141</div>
+            </div>
+            <a href="tel:9101464141" class="mini-call-btn teal">📞 Call Now</a>
+        </div>
+    </div>
+
+    <div class="doctors-box">
+        <div class="doctors-header">🩺 আমাৰ বিশেষজ্ঞ চিকিৎসকসকল (Specialist Doctors)</div>
+        <div class="doctor-list">
+            <div class="doctor-item">
+                <div class="doctor-name">1. Dr. Anup Dutta Baruah</div>
+                <div class="doctor-dept-en">Urology</div>
+                <div class="doctor-dept-as">ইউৰ’লজী (মূত্ৰ আৰু বৃক্ক ৰোগ বিভাগ)</div>
+            </div>
+            <div class="doctor-item">
+                <div class="doctor-name">2. Dr. Madhob Jyoti Boruah</div>
+                <div class="doctor-dept-en">Cardiology Medicine</div>
+                <div class="doctor-dept-as">কাৰ্ডিঅ’লজী মেডিচিন (হৃদৰোগ চিকিৎসা বিভাগ)</div>
+            </div>
+            <div class="doctor-item">
+                <div class="doctor-name">3. Dr. Arindom Boruah</div>
+                <div class="doctor-dept-en">Pediatric</div>
+                <div class="doctor-dept-as">পিডিয়াট্ৰিক (শিশু ৰোগ চিকিৎসা বিভাগ)</div>
+            </div>
+            <div class="doctor-item">
+                <div class="doctor-name">4. Dr. Sukayana Borthakur</div>
+                <div class="doctor-dept-en">Pulmonary Medicine</div>
+                <div class="doctor-dept-as">পালম’নাৰী মেডিচিন (হাওঁফাওঁ আৰু শ্বাস-প্ৰশ্বাস ৰোগ বিভাগ)</div>
+            </div>
+            <div class="doctor-item">
+                <div class="doctor-name">5. Dr. Rajiv Pegu</div>
+                <div class="doctor-dept-en">Orthopedic</div>
+                <div class="doctor-dept-as">অৰ্থ’পেডিক (হাড়, গাঁঠি আৰু মাংসপেশী চিকিৎসা বিভাগ)</div>
+            </div>
+        </div>
+    </div>
+
     <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
         <input type="text" id="searchInput" class="search-box" placeholder="ঔষধৰ নাম লিখি Search কৰক (যেনে: Dolo, Pan, Azithral)..." oninput="onSearchInput()">
         <button id="clearBtn" class="clear-btn" onclick="clearSearch()">×</button>
     </div>
 
     <div id="initialHint" class="hint-box">
-        ওপৰৰ Search বক্সত ঔষধৰ নাম লিখক—থাকিলে MRP আৰু Available দেখুৱাব। তালিকাত নাথাকিলে তলৰ বক্সত নিজেই নাম আৰু Quantity লিখি যোগ কৰিব পাৰে।
+        🚚 <strong>Medicine Home Delivery Available</strong> — ওপৰৰ Search বক্সত ঔষধৰ নাম লিখক—থাকিলে MRP আৰু Available দেখুৱাব। তালিকাত নাথাকিলে তলৰ বক্সত নিজেই নাম আৰু Quantity লিখি যোগ কৰিব পাৰে।
     </div>
 
     <div class="custom-box">
@@ -350,8 +515,16 @@ const HTML_PAGE = `<!DOCTYPE html>
             <input type="tel" id="custPhone" placeholder="Enter phone number" required>
         </div>
         <div class="form-group">
-            <label>Doctor Name (Leave empty for Self)</label>
-            <input type="text" id="docName" placeholder="Doctor name (optional)">
+            <label>Doctor Name (Select or type custom / Self)</label>
+            <input type="text" id="docName" list="doctorsDatalist" placeholder="Choose or enter doctor name (optional)">
+            <datalist id="doctorsDatalist">
+                <option value="Self"></option>
+                <option value="Dr. Anup Dutta Baruah (Urology / ইউৰ'লজী)"></option>
+                <option value="Dr. Madhob Jyoti Boruah (Cardiology Medicine / কাৰ্ডিঅ'লজী মেডিচিন)"></option>
+                <option value="Dr. Arindom Boruah (Pediatric / পিডিয়াট্ৰিক)"></option>
+                <option value="Dr. Sukayana Borthakur (Pulmonary Medicine / পালম'নাৰী মেডিচিন)"></option>
+                <option value="Dr. Rajiv Pegu (Orthopedic / অৰ্থ'পেডিক)"></option>
+            </datalist>
         </div>
         <button id="confirmBtn" class="btn-order" style="width:100%;" onclick="submitOrder()">Confirm Order</button>
     </div>
@@ -363,8 +536,8 @@ const HTML_PAGE = `<!DOCTYPE html>
         <div id="receipt-area">
             <div style="text-align:center;border-bottom:2px solid #eee;padding-bottom:10px;">
                 <div class="brand-logo" style="font-size:22px;"><span class="medi">Medi</span><span class="tree">Tree</span> Pharmacy</div>
-                <small>Phone: 6000219209 • ID: <span id="recId"></span></small><br>
-                <small id="recDate"></small>
+                <small>🚚 Medicine Home Delivery Available • Phone: 6000219209</small><br>
+                <small>ID: <span id="recId"></span> • <span id="recDate"></span></small>
             </div>
             <p style="font-size:14px;line-height:1.6;">
                 <strong>Customer:</strong> <span id="recName"></span><br>
@@ -378,7 +551,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             <div style="text-align:right;font-size:16px;font-weight:700;">Listed Total: ₹<span id="recTotal"></span></div>
             <small style="color:#666;display:block;margin-top:6px;">আপুনি এই Receipt-খন Screenshot ল’ব পাৰে বা তলৰ বুটামৰ পৰা Download কৰিব পাৰে।</small>
         </div>
-        <button class="btn-add" style="width:100%;margin-top:14px;padding:12px;" onclick="downloadReceipt()">Download Receipt</button>
+        <button id="downloadBtn" class="btn-add" style="width:100%;margin-top:14px;padding:12px;" onclick="downloadReceipt()">Download Receipt</button>
         <button class="btn-order" style="width:100%;margin-top:10px;padding:12px;" onclick="goToHome()">← Back to Home</button>
     </div>
 </div>
@@ -943,6 +1116,7 @@ const HTML_PAGE = `<!DOCTYPE html>
 
         const whatsappMessage =
             \`*নতুন অৰ্ডাৰ - MediTree Pharmacy*\\n\` +
+            \`🚚 _Medicine Home Delivery Available_\\n\` +
             \`🆔 Order ID: \${orderId}\\n\` +
             \`👤 Customer: \${name}\\n\` +
             \`📞 Phone: \${phone}\\n\` +
@@ -1019,16 +1193,25 @@ const HTML_PAGE = `<!DOCTYPE html>
     }
 
     function downloadReceipt() {
+        const btn = document.getElementById('downloadBtn');
+        if (btn) btn.disabled = true;
         html2canvas(document.getElementById('receipt-area')).then(canvas => {
             const a = document.createElement('a');
             a.download = 'MediTree_Pharmacy_Receipt.png';
             a.href = canvas.toDataURL();
             a.click();
+            if (btn) btn.disabled = false;
+        }).catch(() => {
+            if (btn) btn.disabled = false;
         });
     }
 <\/script>
 </body>
 </html>`;
+
+app.get("/health", (req, res) => {
+  res.status(200).send("OK");
+});
 
 // ৱেবছাইটটো দেখুৱাবলৈ
 app.get("/", (req, res) => {
@@ -1058,6 +1241,7 @@ app.post("/send-order", async (req, res) => {
     const finalMessage =
       message ||
       `*নতুন অৰ্ডাৰ - MediTree Pharmacy*\n` +
+        `🚚 _Medicine Home Delivery Available_\n` +
         `🆔 Order ID: ${orderId || "N/A"}\n` +
         `👤 Customer: ${customerName || "N/A"}\n` +
         `📞 Phone: ${customerPhone || "N/A"}\n` +
