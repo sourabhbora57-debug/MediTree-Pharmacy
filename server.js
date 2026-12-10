@@ -444,24 +444,24 @@ const HTML_PAGE = `<!DOCTYPE html>
                 <div class="doctor-dept-as">কাৰ্ডিঅ’লজী মেডিচিন (হৃদৰোগ চিকিৎসা বিভাগ)</div>
             </div>
             <div class="doctor-item">
-                <div class="doctor-name">3. Dr. Arindom Boruah</div>
+                <div class="doctor-name">3. Dr. Jeniffer Jafrin Hussain</div>
+                <div class="doctor-dept-en">Dentist</div>
+                <div class="doctor-dept-as">দাঁত আৰু মুখৰ ৰোগ চিকিৎসা বিভাগ (দন্ত চিকিৎসক)</div>
+            </div>
+            <div class="doctor-item">
+                <div class="doctor-name">4. Dr. Arindom Boruah</div>
                 <div class="doctor-dept-en">Pediatric</div>
                 <div class="doctor-dept-as">পিডিয়াট্ৰিক (শিশু ৰোগ চিকিৎসা বিভাগ)</div>
             </div>
             <div class="doctor-item">
-                <div class="doctor-name">4. Dr. Sukayana Borthakur</div>
+                <div class="doctor-name">5. Dr. Sukayana Borthakur</div>
                 <div class="doctor-dept-en">Pulmonary Medicine</div>
                 <div class="doctor-dept-as">পালম’নাৰী মেডিচিন (হাওঁফাওঁ আৰু শ্বাস-প্ৰশ্বাস ৰোগ বিভাগ)</div>
             </div>
             <div class="doctor-item">
-                <div class="doctor-name">5. Dr. Rajiv Pegu</div>
+                <div class="doctor-name">6. Dr. Rajiv Pegu</div>
                 <div class="doctor-dept-en">Orthopedic</div>
                 <div class="doctor-dept-as">অৰ্থ’পেডিক (হাড়, গাঁঠি আৰু মাংসপেশী চিকিৎসা বিভাগ)</div>
-            </div>
-            <div class="doctor-item">
-                <div class="doctor-name">6. Dr. Jeniffer Jafrin Hussain</div>
-                <div class="doctor-dept-en">Dentist</div>
-                <div class="doctor-dept-as">দাঁত আৰু মুখৰ ৰোগ চিকিৎসা বিভাগ (দন্ত চিকিৎসক)</div>
             </div>
         </div>
     </div>
@@ -526,10 +526,10 @@ const HTML_PAGE = `<!DOCTYPE html>
                 <option value="Self"></option>
                 <option value="Dr. Anup Dutta Baruah (Urology / ইউৰ'লজী)"></option>
                 <option value="Dr. Madhob Jyoti Boruah (Cardiology Medicine / কাৰ্ডিঅ'লজী মেডিচিন)"></option>
+                <option value="Dr. Jeniffer Jafrin Hussain (Dentist / দাঁত আৰু মুখৰ ৰোগ চিকিৎসা বিভাগ)"></option>
                 <option value="Dr. Arindom Boruah (Pediatric / পিডিয়াট্ৰিক)"></option>
                 <option value="Dr. Sukayana Borthakur (Pulmonary Medicine / পালম'নাৰী মেডিচিন)"></option>
                 <option value="Dr. Rajiv Pegu (Orthopedic / অৰ্থ'পেডিক)"></option>
-                <option value="Dr. Jeniffer Jafrin Hussain (Dentist / দাঁত আৰু মুখৰ ৰোগ চিকিৎসা বিভাগ)"></option>
             </datalist>
         </div>
         <button id="confirmBtn" class="btn-order" style="width:100%;" onclick="submitOrder()">Confirm Order</button>
